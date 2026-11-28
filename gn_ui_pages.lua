@@ -1,0 +1,70 @@
+local directions={{'none','なし','None'},{'up','上','Top'},{'down','下','Bottom'},
+    {'left','左','Left'},{'right','右','Right'}}
+return {
+    {'表示・配置','Display / layout',
+    notes={'基準座標は画面左上からのpxです。「押し上げ」は新着通知の左上を基準座標に置きます。',
+        'Coordinates are pixels from the screen top-left. Push up anchors the newest box at these coordinates.'},
+    rows={
+        {'toggle','enabled','アイテム入手通知の表示','Show item gain notifications'},
+        {'toggle','gil_enabled','ギル入手通知の表示','Show gil gain notifications'},
+        {'format','format_single','アイテム1個入手時のフォーマット','Item format (one item)',help={
+            '${name} = アイテム名、${qty} = 個数、${icon} = アイコン画像。$$ = $そのもの。例: 入手: ${icon}${name}。エディタから貼り付けて「適用」を押してください。',
+            '${name} = item name, ${qty} = quantity, ${icon} = item image. $$ = a literal $. Example: Obtained: ${icon}${name}. Paste from a text editor, then press Apply.'}},
+        {'format','format_multiple','アイテム複数個入手時のフォーマット','Item format (multiple items)',help={
+            '${name} = アイテム名、${qty} = 個数、${icon} = アイコン画像。例: 入手: ${icon}${name} x ${qty}。アイコンは指定位置に表示されます。エディタから貼り付けて「適用」を押してください。',
+            '${name} = item name, ${qty} = quantity, ${icon} = item image. Example: Obtained: ${icon}${name} x ${qty}. The icon appears at its token position. Paste from a text editor, then press Apply.'}},
+        {'format','format_gil','ギル獲得時のフォーマット','Gil gain format',help={
+            '${gil} = 獲得ギル（残高ではなく増加分）。${qty}も同じ値です。${icon} = ギルアイコン（image/gil.png）。$$ = $そのもの。例: 入手: ${icon}${gil}ギル。アイコンのサイズ・余白、フォント・背景・演出・スタックはアイテム通知と共通です。',
+            '${gil} = gil gained (the increase, not the balance). ${qty} is an alias. ${icon} = gil image (image/gil.png). $$ = a literal $. Example: Obtained: ${icon}${gil} gil. Icon size and spacing, font, background, animation and stacking are shared with item notifications.'}},
+        {'choice','item_language','アイテム名の言語','Item name language',options={
+            {'JP','日本語','Japanese'},{'EN','英語','English'}}},
+        {'number','duration','表示時間（秒・入退場演出を含む）','Lifetime (seconds, including transitions)','%.1f'},
+        {'number','x','基準X（px）','Anchor X (px)','%.0f'},
+        {'number','y','基準Y（px）','Anchor Y (px)','%.0f'},
+        {'choice','stack','追加通知の配置','Stack placement',options={
+            {'below','既存の下に追加','Append below'},{'push','既存を上に押し上げ','Push existing upward'}}},
+        {'number','max_boxes','最大表示個数','Maximum visible boxes','%.0f'},
+        {'number','gap','背景本体の間隔（px）','Background body spacing (px)','%.0f'},
+        {'number','move_time','詰め直しの移動時間（秒・0で即時）','Reflow duration (seconds; 0 is instant)','%.2f'},
+    }},
+    {'文字・アイコン','Text / icons',
+    notes={'フォント名はWindowsのフォントファミリー名を指定します。アイテムアイコンはゲームのDAT、ギルアイコンはimage/gil.pngから読み取ります。サイズ・余白は共通です。',
+        'Enter a Windows font family. Item icons use game DAT files; the gil icon uses image/gil.png. Icon size and spacing are shared.'},rows={
+        {'font','font','フォント名','Font family'},
+        {'number','size','フォントサイズ','Font size','%.0f'},
+        {'toggle','bold','ボールド','Bold'},{'toggle','italic','イタリック','Italic'},
+        {'color','color','文字色・不透明度','Text colour / opacity'},
+        {'number','stroke','縁取りの太さ','Stroke width','%.1f'},
+        {'color','stroke_color','縁取り色・不透明度','Stroke colour / opacity'},
+        {'number','line_gap','折り返し行の隙間','Wrapped line gap','%.0f'},
+        {'number','icon_size','アイコンサイズ','Icon size','%.0f'},
+        {'number','icon_gap','アイコン前後の文字との余白','Spacing between icons and adjacent text','%.0f'},
+    }},
+    {'背景・枠','Background / border',
+    notes={'枠・ぼかし・角の丸みは併用できます。各値を0にすると、その効果を無効にします。ぼかしの範囲は配置に影響しません。重なりは「表示・配置」の背景本体の間隔で調整できます。',
+        'Combine borders, feathering and rounded corners. Set a value to 0 to disable that effect. Feathering does not affect placement. Adjust overlap with the spacing control in Display / layout.'},rows={
+        {'color','background','背景の始点色・不透明度（上／左）','Background start colour / opacity (top / left)'},
+        {'choice','background_gradient','背景のグラデーション方向','Background gradient direction',options={
+            {'none','なし（単色）','None (solid)'},{'vertical','上下（上→下）','Vertical (top to bottom)'},
+            {'horizontal','左右（左→右）','Horizontal (left to right)'}}},
+        {'color','background_to','背景の終点色・不透明度（下／右）','Background end colour / opacity (bottom / right)',
+            when=function(c)return c.background_gradient~='none'end},
+        {'number','padding','内側余白','Padding','%.0f'},
+        {'number','min_width','最小横幅（px・0で無効）','Minimum width (px; 0 disables)','%.0f'},
+        {'number','max_width','最大横幅（px・0で無効）','Maximum width (px; 0 disables)','%.0f'},
+        {'number','border_width','枠の太さ（0で非表示）','Border width (0 hides it)','%.1f'},
+        {'color','border_color','枠の色・不透明度','Border colour / opacity'},
+        {'number','feather_range','ぼかしの範囲（0で無効）','Feather range (0 disables)','%.0f'},
+        {'number','corner_radius','角の丸み（0で直角）','Corner radius (0 is square)','%.0f'},
+    }},
+    {'表示演出','Animation',
+    notes={'入場は指定方向から、退場は指定方向へスライドします。フェードはスライドと併用できます。',
+        'Slide in from and out toward the selected side. Fading can be combined with sliding.'},rows={
+        {'choice','slide_in','入場スライドの方向','Slide in from',options=directions},
+        {'choice','slide_out','退場スライドの方向','Slide out toward',options=directions},
+        {'number','slide_distance','スライド距離（px）','Slide distance (px)','%.0f'},
+        {'number','slide_duration','スライド時間（秒）','Slide duration (seconds)','%.2f'},
+        {'number','fade_in','フェードイン時間（秒・0で無効）','Fade in (seconds; 0 disables)','%.2f'},
+        {'number','fade_out','フェードアウト時間（秒・0で無効）','Fade out (seconds; 0 disables)','%.2f'},
+    }},
+}
